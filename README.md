@@ -45,21 +45,29 @@ chmod +x import_duckdb.sh
 
 Wait for `Successfully finished loading data into ...` before exiting.
 
-### Option B: the self-contained Python loader in this repo
+### Option B: the self-contained loader in this repo
 
-If you prefer a single script with no extra clone, `build_mimic_duckdb.py` loads
-every `*.csv.gz` in `hosp/` and `icu/` into the same `mimiciv_hosp` /
-`mimiciv_icu` schemas using DuckDB's CSV reader.
+If you prefer a single tool with no extra clone, this repo is a small Python
+package (`mimic_duckdb`) that loads every `*.csv.gz` in `hosp/` and `icu/` into
+the same `mimiciv_hosp` / `mimiciv_icu` schemas using DuckDB's CSV reader.
+
+```sh
+pip install -e .
+mimic-duckdb-build /path/to/mimiciv/3.1 /path/to/output/mimic4.db
+```
+
+Or without installing, via the thin shim:
 
 ```sh
 pip install -r requirements.txt
 python build_mimic_duckdb.py /path/to/mimiciv/3.1 /path/to/output/mimic4.db
 ```
 
-It forces a few code columns (`icd_code`, `hcpcs_cd`, `drg_code`) to text so
-leading zeros and alphanumeric codes survive, and scans each file fully for
-accurate type inference. Large tables such as `labevents` and `chartevents` take
-a few minutes.
+For each file it reads the header, forces only the code columns that are present
+(`icd_code`, `hcpcs_cd`, `drg_code`) to text so leading zeros and alphanumeric
+codes survive, and scans the file fully for accurate type inference on the rest.
+Large tables such as `labevents` and `chartevents` take a few minutes. The build
+flow is drawn out in [`docs/architecture.md`](docs/architecture.md).
 
 ## Validate the build
 
@@ -86,6 +94,38 @@ import duckdb
 con = duckdb.connect("/path/to/output/mimic4.db")
 con.sql("SELECT count(*) FROM mimiciv_hosp.patients").df()
 ```
+
+Or drive the build from code:
+
+```python
+from mimic_duckdb import load_database, summarize
+counts = load_database("/path/to/mimiciv/3.1", "mimic4.db")
+print(summarize("mimic4.db"))
+```
+
+## Repository layout
+
+```
+src/mimic_duckdb/      loader.py, verify.py, cli.py (the package)
+tests/                 synthetic-data tests (no credentialed data needed)
+docs/architecture.md   build flow (with diagram)
+docs/adr/              architecture decision records
+build_mimic_duckdb.py  thin shim -> mimic_duckdb.cli.build_main
+verify_build.py        thin shim -> mimic_duckdb.cli.verify_main
+```
+
+## Tests
+
+The tests build a tiny synthetic MIMIC-shaped tree and run the real loader
+against it, so they need no MIMIC access.
+
+```sh
+pip install -e ".[test]"
+pytest -q
+```
+
+Continuous integration runs them on every push and nightly. See
+[`SECURITY.md`](SECURITY.md) for the data and SQL-handling notes.
 
 ## How this connects to the study
 

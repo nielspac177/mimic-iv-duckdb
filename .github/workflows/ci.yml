@@ -1,0 +1,35 @@
+name: CI
+
+# Runs the synthetic-data test suite on every push/PR and nightly. No
+# credentialed MIMIC data is needed: the tests build a tiny synthetic tree.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * *"   # nightly 06:00 UTC
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install package with test deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[test]"
+      - name: Run tests
+        run: pytest -q
+      - name: Leak check (no data tracked)
+        run: |
+          if git ls-files | grep -E '\.(db|duckdb|csv|csv\.gz|parquet)$'; then
+            echo "::error::A data file is tracked"; exit 1
+          fi
+          echo "OK: no data files tracked"

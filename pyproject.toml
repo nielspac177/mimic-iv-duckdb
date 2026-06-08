@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mimic-iv-duckdb"
+version = "0.1.0"
+description = "Build and verify a DuckDB database from the MIMIC-IV v3.1 release"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Niels Pacheco-Barrios" }]
+dependencies = ["duckdb>=1.0"]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[project.scripts]
+mimic-duckdb-build = "mimic_duckdb.cli:build_main"
+mimic-duckdb-verify = "mimic_duckdb.cli:verify_main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

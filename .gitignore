@@ -4,7 +4,13 @@
 *.csv
 *.csv.gz
 data/
+# python
 __pycache__/
 *.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.venv/
 .DS_Store
 ._*
