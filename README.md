@@ -106,12 +106,13 @@ print(summarize("mimic4.db"))
 ## Repository layout
 
 ```
-src/mimic_duckdb/      loader.py, verify.py, cli.py (the package)
-tests/                 synthetic-data tests (no credentialed data needed)
-docs/architecture.md   build flow (with diagram)
-docs/adr/              architecture decision records
-build_mimic_duckdb.py  thin shim -> mimic_duckdb.cli.build_main
-verify_build.py        thin shim -> mimic_duckdb.cli.verify_main
+src/mimic_duckdb/        loader.py, verify.py, cli.py (the package)
+tests/                   synthetic-data tests (no credentialed data needed)
+docs/architecture.md     build flow (with diagram)
+docs/CODE_INTERNALS.md   line-by-line walkthrough of the code for readers new to Python
+docs/adr/                architecture decision records
+build_mimic_duckdb.py    thin shim -> mimic_duckdb.cli.build_main
+verify_build.py          thin shim -> mimic_duckdb.cli.verify_main
 ```
 
 ## Tests
